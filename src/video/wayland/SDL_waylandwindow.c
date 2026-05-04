@@ -1395,8 +1395,13 @@ void Wayland_ShowWindow(_THIS, SDL_Window *window)
          * -flibit
          */
         wl_surface_commit(data->surface);
-        if (data->shell_surface.xdg.surface) {
-            while (!data->shell_surface.xdg.initial_configure_seen) {
+        if ((data->shell_surface_type == WAYLAND_SURFACE_XDG_POPUP ||
+            data->shell_surface_type == WAYLAND_SURFACE_XDG_TOPLEVEL) &&
+            data->shell_surface.xdg.surface) {
+            while ((data->shell_surface_type == WAYLAND_SURFACE_XDG_POPUP ||
+                data->shell_surface_type == WAYLAND_SURFACE_XDG_TOPLEVEL) &&
+                data->shell_surface.xdg.surface &&
+                !data->shell_surface.xdg.initial_configure_seen) {
                 WAYLAND_wl_display_flush(c->display);
                 WAYLAND_wl_display_dispatch(c->display);
             }
